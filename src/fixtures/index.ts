@@ -52,7 +52,7 @@ export const test = base.extend<AppFixtures>({
   },
 
   githubClient: async ({ playwright }, use) => {
-    const token = process.env.GITHUB_PAT;
+    const token = process.env.GH_PAT;
     const ctx = await playwright.request.newContext({
       baseURL: GITHUB_API,
       extraHTTPHeaders: {

@@ -77,7 +77,7 @@ test.describe('@api GitHub — Public endpoints (no token required)', () => {
 test.describe('@api GitHub — Authenticated endpoints (requires GITHUB_TOKEN)', () => {
 
   test.beforeEach(() => {
-    test.skip(!process.env.GITHUB_PAT, 'Set GITHUB_TOKEN in .env to run authenticated tests');
+    test.skip(!process.env.GH_PAT, 'Set GITHUB_TOKEN in .env to run authenticated tests');
   });
 
   test('@smoke GET /user returns authenticated user profile', async ({ githubClient }) => {

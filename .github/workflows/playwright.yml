@@ -43,7 +43,7 @@ jobs:
           API_BASE_URL: https://reqres.in
           REQRES_API_KEY: ${{ secrets.REQRES_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_PAT: ${{ secrets.GITHUB_PAT }}
+          GH_PAT: ${{ secrets.GH_PAT }}
 
       - uses: actions/upload-artifact@v4
         if: always()
