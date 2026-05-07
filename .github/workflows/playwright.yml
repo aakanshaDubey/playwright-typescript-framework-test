@@ -38,6 +38,7 @@ jobs:
         run: npx playwright test --project=api ${{ github.event.inputs.grep && format('--grep "{0}"', github.event.inputs.grep) || '' }}
         env:
           API_BASE_URL: https://reqres.in
+          REQRES_API_KEY: ${{ secrets.REQRES_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: actions/upload-artifact@v4
