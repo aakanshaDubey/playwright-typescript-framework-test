@@ -1,0 +1,107 @@
+name: Playwright Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      grep:
+        description: 'Test filter (e.g. @smoke, @regression, @api)'
+        required: false
+        default: ''
+      browser:
+        description: 'Browser (chromium | firefox | webkit | all)'
+        required: false
+        default: 'chromium'
+
+jobs:
+  # ── API Tests ─────────────────────────────────────────────────────────────
+  api:
+    name: API Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Install Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Run API tests
+        run: npx playwright test --project=api ${{ github.event.inputs.grep && format('--grep "{0}"', github.event.inputs.grep) || '' }}
+        env:
+          API_BASE_URL: https://reqres.in
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  # ── UI Tests ──────────────────────────────────────────────────────────────
+  ui:
+    name: UI Tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Run UI tests
+        run: |
+          npx playwright test \
+            --project=${{ matrix.browser }} \
+            ${{ github.event.inputs.grep && format('--grep "{0}"', github.event.inputs.grep) || '--grep "@smoke"' }}
+        env:
+          BASE_URL: https://www.saucedemo.com
+          CI: true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-report-${{ matrix.browser }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  # ── Summary ───────────────────────────────────────────────────────────────
+  summary:
+    name: Test Summary
+    runs-on: ubuntu-latest
+    needs: [api, ui]
+    if: always()
+    steps:
+      - name: Write job summary
+        run: |
+          echo "## Playwright Results" >> $GITHUB_STEP_SUMMARY
+          echo "| Suite | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| API | ${{ needs.api.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| UI (chromium) | ${{ needs.ui.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| UI (firefox) | ${{ needs.ui.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| UI (webkit) | ${{ needs.ui.result }} |" >> $GITHUB_STEP_SUMMARY
