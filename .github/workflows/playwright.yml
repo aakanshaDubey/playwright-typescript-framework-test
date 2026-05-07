@@ -16,6 +16,9 @@ on:
         required: false
         default: 'chromium'
 
+permissions:
+  contents: read
+
 jobs:
   # ── API Tests ─────────────────────────────────────────────────────────────
   api:
