@@ -1,0 +1,37 @@
+[
+  {
+    "username": "standard_user",
+    "password": "secret_sauce",
+    "scenario": "valid standard user",
+    "expectedResult": "success",
+    "expectedUrl": "/inventory.html"
+  },
+  {
+    "username": "locked_out_user",
+    "password": "secret_sauce",
+    "scenario": "locked out user",
+    "expectedResult": "error",
+    "expectedError": "Sorry, this user has been locked out"
+  },
+  {
+    "username": "",
+    "password": "secret_sauce",
+    "scenario": "empty username",
+    "expectedResult": "error",
+    "expectedError": "Username is required"
+  },
+  {
+    "username": "standard_user",
+    "password": "",
+    "scenario": "empty password",
+    "expectedResult": "error",
+    "expectedError": "Password is required"
+  },
+  {
+    "username": "invalid_user",
+    "password": "wrong_pass",
+    "scenario": "invalid credentials",
+    "expectedResult": "error",
+    "expectedError": "Username and password do not match"
+  }
+]

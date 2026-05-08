@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  playwright:
+    build: .
+    image: playwright-ts-framework
+    ipc: host
+    environment:
+      - BASE_URL=${BASE_URL:-https://www.saucedemo.com}
+      - API_BASE_URL=${API_BASE_URL:-https://reqres.in}
+      - REQRES_API_KEY=${REQRES_API_KEY}
+      - GH_PAT=${GH_PAT}
+      - ENV=${ENV:-staging}
+      - CI=true
+    volumes:
+      # Mount reports out of container so you can view them locally
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+      - ./allure-results:/app/allure-results
+
+  # Run specific tag
+  smoke:
+    build: .
+    image: playwright-ts-framework
+    ipc: host
+    command: npm run test:smoke
+    environment:
+      - BASE_URL=${BASE_URL:-https://www.saucedemo.com}
+      - REQRES_API_KEY=${REQRES_API_KEY}
+      - CI=true
+    volumes:
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results

@@ -1,29 +1,40 @@
 import { defineConfig, devices, type ReporterDescription } from '@playwright/test';
 import dotenv from 'dotenv';
+import { envConfig } from './src/config/environments';
 dotenv.config();
 
 const baseReporters: ReporterDescription[] = [
   ['list'],
   ['html', { outputFolder: 'playwright-report', open: 'never' }],
   ['junit', { outputFile: 'test-results/results.xml' }],
+  ['allure-playwright', { detail: true, outputFolder: 'allure-results', suiteTitle: true }],
+  ['./src/reporters/CustomReporter.ts'],
 ];
 
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
+  retries: process.env.CI ? 2 : 1,
   workers: process.env.CI ? 2 : undefined,
   timeout: 30_000,
-  expect: { timeout: 8_000 },
+  expect: {
+    timeout: 8_000,
+    toHaveScreenshot: {
+      maxDiffPixelRatio: 0.02,
+      animations: 'disabled',
+    },
+  },
 
   reporter: process.env.CI ? [...baseReporters, ['github']] : baseReporters,
 
   use: {
-    baseURL: process.env.BASE_URL ?? 'https://www.saucedemo.com',
+    baseURL: process.env.BASE_URL ?? envConfig.baseUrl,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'on-first-retry',
+    actionTimeout: 15_000,
+    navigationTimeout: 30_000,
   },
 
   projects: [
@@ -54,7 +65,7 @@ export default defineConfig({
       name: 'api',
       testMatch: 'tests/api/**/*.spec.ts',
       use: {
-        baseURL: process.env.API_BASE_URL ?? 'https://reqres.in',
+        baseURL: process.env.API_BASE_URL ?? envConfig.apiUrl,
         extraHTTPHeaders: {
           Accept: 'application/json',
           ...(process.env.REQRES_API_KEY
@@ -65,5 +76,6 @@ export default defineConfig({
     },
   ],
 
+  snapshotDir: './tests/snapshots',
   outputDir: 'test-results',
 });

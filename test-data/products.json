@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Sauce Labs Backpack",
+    "expectedPrice": "$29.99",
+    "category": "bags"
+  },
+  {
+    "name": "Sauce Labs Bike Light",
+    "expectedPrice": "$9.99",
+    "category": "accessories"
+  },
+  {
+    "name": "Sauce Labs Bolt T-Shirt",
+    "expectedPrice": "$15.99",
+    "category": "apparel"
+  }
+]
