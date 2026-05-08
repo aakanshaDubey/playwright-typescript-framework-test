@@ -30,7 +30,7 @@ test.describe('API + UI Chaining @smoke', () => {
 
     const inventory = new InventoryPage(page);
     await inventory.expectLoaded();
-    expect(await inventory.getItemCount()).toBeGreaterThan(0);
+    expect(await inventory.getProductCount()).toBeGreaterThan(0);
   });
 
   test('chain: create user via API then assert fields are correct', async ({ apiClient }) => {
