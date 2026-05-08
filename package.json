@@ -22,15 +22,21 @@
     "codegen": "playwright codegen https://www.saucedemo.com",
     "lint": "tsc --noEmit",
     "update:snapshots": "playwright test --grep @visual --project=chromium --update-snapshots",
-    "test:shard": "playwright test --project=chromium --shard=1/4"
+    "test:shard": "playwright test --project=chromium --shard=1/4",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "**/*.ts": "tsc --noEmit"
   },
   "devDependencies": {
-    "@playwright/test": "^1.49.0",
     "@playwright/mcp": "^0.0.24",
+    "@playwright/test": "^1.49.0",
     "@types/node": "^22.10.0",
-    "allure-playwright": "^3.0.4",
     "allure-commandline": "^2.30.0",
+    "allure-playwright": "^3.0.4",
     "dotenv": "^16.4.5",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.0.2",
     "typescript": "^5.7.0"
   }
 }
