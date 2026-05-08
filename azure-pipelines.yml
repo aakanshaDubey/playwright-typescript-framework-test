@@ -1,0 +1,211 @@
+# Azure DevOps Pipeline — Playwright TypeScript Framework
+#
+# Mirrors the GitHub Actions workflow:
+#  - API tests job
+#  - UI tests job (browser matrix: chromium, firefox, webkit)
+#  - Allure report publishing
+#
+# Required pipeline variables (set in Azure DevOps Library or Pipeline settings):
+#   REQRES_API_KEY  — Reqres.in API key
+#   GH_PAT          — GitHub Personal Access Token (optional, skip if not set)
+
+trigger:
+  branches:
+    include:
+      - main
+      - master
+
+pr:
+  branches:
+    include:
+      - main
+      - master
+
+schedules:
+  - cron: '0 2 * * *'
+    displayName: Nightly regression
+    branches:
+      include:
+        - main
+    always: true
+
+parameters:
+  - name: grep
+    displayName: 'Test filter (e.g. @smoke, @regression, @api)'
+    type: string
+    default: ''
+  - name: browser
+    displayName: 'Browser'
+    type: string
+    default: 'chromium'
+    values:
+      - chromium
+      - firefox
+      - webkit
+  - name: environment
+    displayName: 'Target environment'
+    type: string
+    default: 'staging'
+    values:
+      - dev
+      - staging
+      - prod
+
+variables:
+  NODE_VERSION: '20'
+  BASE_URL: 'https://www.saucedemo.com'
+  API_BASE_URL: 'https://reqres.in'
+
+# ── API Tests ────────────────────────────────────────────────────────────────
+stages:
+  - stage: API
+    displayName: 'API Tests'
+    jobs:
+      - job: api_tests
+        displayName: 'Run API tests'
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: $(NODE_VERSION)
+            displayName: 'Use Node.js $(NODE_VERSION)'
+
+          - script: npm ci
+            displayName: 'Install dependencies'
+
+          - script: npx playwright install --with-deps chromium
+            displayName: 'Install Playwright (chromium)'
+
+          - script: |
+              GREP_FLAG=""
+              if [ -n "${{ parameters.grep }}" ]; then
+                GREP_FLAG="--grep \"${{ parameters.grep }}\""
+              fi
+              npx playwright test --project=api $GREP_FLAG
+            displayName: 'Run API tests'
+            env:
+              API_BASE_URL: $(API_BASE_URL)
+              REQRES_API_KEY: $(REQRES_API_KEY)
+              GH_PAT: $(GH_PAT)
+              ENV: ${{ parameters.environment }}
+
+          - task: PublishTestResults@2
+            condition: always()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: 'test-results/results.xml'
+              testRunTitle: 'API Tests'
+
+          - task: PublishPipelineArtifact@1
+            condition: always()
+            inputs:
+              targetPath: playwright-report
+              artifact: api-playwright-report
+
+          - task: PublishPipelineArtifact@1
+            condition: always()
+            inputs:
+              targetPath: allure-results
+              artifact: api-allure-results
+
+  # ── UI Tests (browser matrix) ─────────────────────────────────────────────
+  - stage: UI
+    displayName: 'UI Tests'
+    dependsOn: []   # run in parallel with API stage
+    jobs:
+      - job: ui_tests
+        displayName: 'UI Tests'
+        pool:
+          vmImage: ubuntu-latest
+        strategy:
+          matrix:
+            chromium:
+              BROWSER: chromium
+            firefox:
+              BROWSER: firefox
+            webkit:
+              BROWSER: webkit
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: $(NODE_VERSION)
+            displayName: 'Use Node.js $(NODE_VERSION)'
+
+          - script: npm ci
+            displayName: 'Install dependencies'
+
+          - script: npx playwright install --with-deps $(BROWSER)
+            displayName: 'Install Playwright ($(BROWSER))'
+
+          - script: |
+              GREP_FLAG="--grep \"@smoke\""
+              if [ -n "${{ parameters.grep }}" ]; then
+                GREP_FLAG="--grep \"${{ parameters.grep }}\""
+              fi
+              npx playwright test --project=$(BROWSER) $GREP_FLAG
+            displayName: 'Run UI tests ($(BROWSER))'
+            env:
+              BASE_URL: $(BASE_URL)
+              ENV: ${{ parameters.environment }}
+              CI: true
+
+          - task: PublishTestResults@2
+            condition: always()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: 'test-results/results.xml'
+              testRunTitle: 'UI Tests - $(BROWSER)'
+
+          - task: PublishPipelineArtifact@1
+            condition: always()
+            inputs:
+              targetPath: playwright-report
+              artifact: ui-playwright-report-$(BROWSER)
+
+          - task: PublishPipelineArtifact@1
+            condition: always()
+            inputs:
+              targetPath: allure-results
+              artifact: ui-allure-results-$(BROWSER)
+
+  # ── Allure Report ─────────────────────────────────────────────────────────
+  - stage: Report
+    displayName: 'Generate Allure Report'
+    dependsOn:
+      - API
+      - UI
+    condition: always()
+    jobs:
+      - job: allure_report
+        displayName: 'Merge & generate Allure report'
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: $(NODE_VERSION)
+            displayName: 'Use Node.js $(NODE_VERSION)'
+
+          - script: npm ci
+            displayName: 'Install dependencies'
+
+          - task: DownloadPipelineArtifact@2
+            inputs:
+              patterns: '**/*allure-results*/**'
+              path: all-artifacts
+            displayName: 'Download allure results'
+
+          - script: |
+              mkdir -p allure-results
+              find all-artifacts -name "*.json" -exec cp {} allure-results/ \; 2>/dev/null || true
+            displayName: 'Merge allure results'
+
+          - script: npm run allure:generate
+            displayName: 'Generate Allure report'
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: allure-report
+              artifact: allure-report
+            displayName: 'Publish Allure report'
