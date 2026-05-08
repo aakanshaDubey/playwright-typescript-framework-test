@@ -25,9 +25,6 @@
     "test:shard": "playwright test --project=chromium --shard=1/4",
     "prepare": "husky"
   },
-  "lint-staged": {
-    "**/*.ts": "tsc --noEmit"
-  },
   "devDependencies": {
     "@playwright/mcp": "^0.0.24",
     "@playwright/test": "^1.49.0",

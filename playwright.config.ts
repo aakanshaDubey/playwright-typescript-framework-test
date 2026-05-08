@@ -40,6 +40,12 @@ export default defineConfig({
   },
 
   projects: [
+    // ── Auth setup: logs in once and saves session to .auth/user.json ──────
+    {
+      name: 'setup',
+      testMatch: '**/auth-setup.ts',
+    },
+
     // ── UI projects ──────────────────────────────────────
     {
       name: 'chromium',
@@ -60,6 +66,17 @@ export default defineConfig({
       name: 'mobile-chrome',
       use: { ...devices['Pixel 7'] },
       testIgnore: 'tests/api/**',
+    },
+
+    // ── Logged-in project: skips login form using saved storage state ─────
+    {
+      name: 'logged-in',
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: '.auth/user.json',
+      },
+      testMatch: 'tests/ui/storage-state.spec.ts',
+      dependencies: ['setup'],
     },
 
     // ── API project (no browser) ──────────────────────────
