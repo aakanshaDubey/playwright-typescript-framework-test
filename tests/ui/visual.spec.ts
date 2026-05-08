@@ -10,7 +10,6 @@ import { test, expect } from '../../src/fixtures';
  */
 
 test.describe('Visual Regression', () => {
-
   test('@visual login page matches baseline', async ({ loginPage, page }) => {
     await loginPage.goto();
     await expect(page).toHaveScreenshot('login-page.png', {
@@ -18,7 +17,7 @@ test.describe('Visual Regression', () => {
     });
   });
 
-  test('@visual inventory page matches baseline', async ({ loggedInPage, page }) => {
+  test('@visual inventory page matches baseline', async ({ loggedInPage: _loggedInPage, page }) => {
     await expect(page).toHaveScreenshot('inventory-page.png', {
       maxDiffPixelRatio: 0.02,
     });

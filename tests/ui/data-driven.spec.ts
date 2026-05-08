@@ -24,12 +24,15 @@ test.describe('Login — data-driven', () => {
 });
 
 test.describe('Products — data-driven price validation', () => {
-  test.beforeEach(async ({ loggedInPage }) => {
+  test.beforeEach(async ({ loggedInPage: _loggedInPage }) => {
     // loggedInPage fixture handles login — tests start on inventory
   });
 
   for (const product of products) {
-    test(`@regression ${product.name} shows correct price`, async ({ loggedInPage, page }) => {
+    test(`@regression ${product.name} shows correct price`, async ({
+      loggedInPage,
+      page: _page,
+    }) => {
       const item = loggedInPage.productItem(product.name);
       await expect(item.locator('.inventory_item_price')).toHaveText(product.expectedPrice);
     });

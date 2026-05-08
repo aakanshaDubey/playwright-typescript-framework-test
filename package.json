@@ -20,7 +20,10 @@
     "docker:build": "docker build -t playwright-ts-framework .",
     "docker:test": "docker run --rm --ipc=host playwright-ts-framework",
     "codegen": "playwright codegen https://www.saucedemo.com",
-    "lint": "tsc --noEmit",
+    "lint": "eslint . && tsc --noEmit",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "update:snapshots": "playwright test --grep @visual --project=chromium --update-snapshots",
     "test:shard": "playwright test --project=chromium --shard=1/4",
     "prepare": "husky"
@@ -29,11 +32,17 @@
     "@playwright/mcp": "^0.0.24",
     "@playwright/test": "^1.49.0",
     "@types/node": "^22.10.0",
+    "@typescript-eslint/eslint-plugin": "^8.59.2",
+    "@typescript-eslint/parser": "^8.59.2",
     "allure-commandline": "^2.30.0",
     "allure-playwright": "^3.0.4",
     "dotenv": "^16.4.5",
+    "eslint": "^10.3.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-playwright": "^2.10.2",
     "husky": "^9.1.7",
     "lint-staged": "^17.0.2",
+    "prettier": "^3.8.3",
     "typescript": "^5.7.0"
   }
 }
