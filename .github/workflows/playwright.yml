@@ -60,14 +60,16 @@ jobs:
             allure-results/
           retention-days: 14
 
-  # ── UI Tests ──────────────────────────────────────────────────────────────
+  # ── UI Tests (sharded — 4 shards × 3 browsers) ────────────────────────────
   ui:
-    name: UI Tests (${{ matrix.browser }})
+    name: UI Tests (${{ matrix.browser }}, shard ${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
+        shardIndex: [1, 2]
+        shardTotal: [2]
 
     steps:
       - uses: actions/checkout@v4
@@ -82,10 +84,11 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps ${{ matrix.browser }}
 
-      - name: Run UI tests
+      - name: Run UI tests (shard ${{ matrix.shardIndex }} of ${{ matrix.shardTotal }})
         run: |
           npx playwright test \
             --project=${{ matrix.browser }} \
+            --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }} \
             ${{ github.event.inputs.grep && format('--grep "{0}"', github.event.inputs.grep) || '--grep "@smoke"' }}
         env:
           BASE_URL: https://www.saucedemo.com
@@ -95,7 +98,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ui-report-${{ matrix.browser }}
+          name: ui-report-${{ matrix.browser }}-shard${{ matrix.shardIndex }}
           path: |
             playwright-report/
             test-results/
