@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  # Nightly regression run at 02:00 UTC every day
+  schedule:
+    - cron: '0 2 * * *'
   workflow_dispatch:
     inputs:
       grep:
@@ -89,7 +92,7 @@ jobs:
           npx playwright test \
             --project=${{ matrix.browser }} \
             --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }} \
-            ${{ github.event.inputs.grep && format('--grep "{0}"', github.event.inputs.grep) || '--grep "@smoke"' }}
+            ${{ github.event.inputs.grep && format('--grep "{0}"', github.event.inputs.grep) || (github.event_name == 'schedule' && '--grep "@regression"') || '--grep "@smoke"' }}
         env:
           BASE_URL: https://www.saucedemo.com
           ENV: ${{ github.event.inputs.environment || 'staging' }}
